@@ -103,8 +103,8 @@ impl EveryTuxApp {
 
     fn open_with_xdg(&mut self, path: &PathBuf) {
         match Command::new("xdg-open").arg(path).spawn() {
-            Ok(_) => self.set_toast(format!("Geöffnet: {}", path.display())),
-            Err(e) => self.set_toast(format!("Fehler beim Öffnen: {e}")),
+            Ok(_) => self.set_toast(format!("Opened: {}", path.display())),
+            Err(e) => self.set_toast(format!("Failed to open: {e}")),
         }
     }
 
@@ -143,7 +143,7 @@ impl eframe::App for EveryTuxApp {
                 ui.label(egui::RichText::new("🔍").size(18.0));
                 let search_resp = ui.add(
                     egui::TextEdit::singleline(&mut self.query)
-                        .hint_text("Sofort suchen… (z. B.  ext:rs main  |  *.iso  |  dir: musik)")
+                        .hint_text("Instant search… (e.g.  ext:rs main  |  *.iso  |  dir: music)")
                         .desired_width(ui.available_width() - 95.0)
                         .font(egui::TextStyle::Heading),
                 );
@@ -151,23 +151,23 @@ impl eframe::App for EveryTuxApp {
                     search_resp.request_focus();
                     self.first_frame = false;
                 }
-                if ui.button("✕ Leeren").clicked() {
+                if ui.button("✕ Clear").clicked() {
                     self.query.clear();
                 }
             });
 
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.options.kind, KindFilter::All, "Alle");
-                ui.selectable_value(&mut self.options.kind, KindFilter::FilesOnly, "Dateien");
-                ui.selectable_value(&mut self.options.kind, KindFilter::DirsOnly, "Ordner");
+                ui.selectable_value(&mut self.options.kind, KindFilter::All, "All");
+                ui.selectable_value(&mut self.options.kind, KindFilter::FilesOnly, "Files");
+                ui.selectable_value(&mut self.options.kind, KindFilter::DirsOnly, "Folders");
                 ui.separator();
-                ui.checkbox(&mut self.options.case_sensitive, "Groß/Klein");
-                ui.checkbox(&mut self.options.match_full_path, "Pfad");
+                ui.checkbox(&mut self.options.case_sensitive, "Match Case");
+                ui.checkbox(&mut self.options.match_full_path, "Full Path");
                 ui.separator();
-                if ui.button("📂 Ordner…").clicked() {
+                if ui.button("📂 Folder…").clicked() {
                     if let Some(folder) = rfd::FileDialog::new()
-                        .set_title("Stammordner für Index wählen")
+                        .set_title("Select Root Folder to Index")
                         .pick_folder()
                     {
                         self.root_dir = folder;
@@ -191,13 +191,13 @@ impl eframe::App for EveryTuxApp {
                     let count = self.index_counter.load(Ordering::Relaxed);
                     ui.spinner();
                     ui.label(format!(
-                        "Indiziere {} … ({count} Einträge)",
+                        "Indexing {} … ({count} entries)",
                         self.root_dir.display()
                     ));
                 } else {
                     let ms = self.last_search_time.as_secs_f64() * 1000.0;
                     ui.label(format!(
-                        "{} Treffer in {:.2} ms  •  Index: {} Einträge ({:.2}s)  •  Stamm: {}",
+                        "{} matches in {:.2} ms  •  Index: {} entries ({:.2}s)  •  Root: {}",
                         self.results.len(),
                         ms,
                         self.entries.len(),
@@ -232,15 +232,15 @@ impl eframe::App for EveryTuxApp {
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
-                                    if ui.small_button("📋 Pfad kopieren").clicked() {
+                                    if ui.small_button("📋 Copy Path").clicked() {
                                         ctx.copy_text(full.display().to_string());
-                                        self.set_toast("Pfad kopiert!".into());
+                                        self.set_toast("Path copied!".into());
                                     }
-                                    if ui.small_button("📂 Ordner öffnen").clicked() {
+                                    if ui.small_button("📂 Open Folder").clicked() {
                                         let folder = PathBuf::from(&entry.parent);
                                         self.open_with_xdg(&folder);
                                     }
-                                    if ui.small_button("▶ Öffnen").clicked() {
+                                    if ui.small_button("▶ Open").clicked() {
                                         self.open_with_xdg(&full);
                                     }
                                 },
@@ -256,9 +256,9 @@ impl eframe::App for EveryTuxApp {
                 ui.add_sized([280.0, 18.0], egui::Label::new(egui::RichText::new("Name").strong()));
                 ui.add_sized(
                     [(ui.available_width() - 95.0).max(120.0), 18.0],
-                    egui::Label::new(egui::RichText::new("Pfad").strong()),
+                    egui::Label::new(egui::RichText::new("Path").strong()),
                 );
-                ui.label(egui::RichText::new("Größe").strong());
+                ui.label(egui::RichText::new("Size").strong());
             });
             ui.separator();
 

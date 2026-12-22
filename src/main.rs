@@ -16,14 +16,14 @@ fn print_help() {
     println!(
         "EveryTux {} — Native Linux port of Everything (Rust)\n\n\
          USAGE:\n\
-         \teverytux                                         Startet die grafische Oberfläche\n\
-         \teverytux --search <QUERY> [--root <DIR>] [--limit <N>]  Sofort-Suche im Terminal\n\
-         \teverytux --stats [--root <DIR>]                  Zeigt Index-Statistiken an\n\
-         \teverytux --help                                  Zeigt diese Hilfe an\n\n\
-         QUERY-SYNTAX:\n\
-         \text:rs main        Filtert nach Dateiendung .rs + Begriff 'main'\n\
-         \t*.iso              Wildcard-Suche (* und ?)\n\
-         \tdir: / file:       Nur Ordner bzw. nur Dateien",
+         \teverytux                                         Launch the graphical interface\n\
+         \teverytux --search <QUERY> [--root <DIR>] [--limit <N>]  Instant CLI search\n\
+         \teverytux --stats [--root <DIR>]                  Show index statistics\n\
+         \teverytux --help                                  Show this help message\n\n\
+         QUERY SYNTAX:\n\
+         \text:rs main        Filter by .rs extension + term 'main'\n\
+         \t*.iso              Wildcard matching (* and ?)\n\
+         \tdir: / file:       Folders only or files only",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -47,7 +47,7 @@ fn main() -> ExitCode {
         ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("GUI-Fehler: {e}");
+                eprintln!("GUI error: {e}");
                 ExitCode::FAILURE
             }
         };
@@ -76,15 +76,15 @@ fn main() -> ExitCode {
             let dirs = entries.iter().filter(|e| e.is_dir).count();
             let files = entries.len() - dirs;
             let total_bytes: u64 = entries.iter().map(|e| e.size).sum();
-            println!("Stammordner: {}", root.display());
-            println!("Einträge:    {} ({} Dateien, {} Ordner)", entries.len(), files, dirs);
-            println!("Gesamtgröße: {}", format_bytes(total_bytes));
-            println!("Index-Zeit:  {:.2} s", elapsed.as_secs_f64());
+            println!("Root folder: {}", root.display());
+            println!("Entries:     {} ({} files, {} folders)", entries.len(), files, dirs);
+            println!("Total size:  {}", format_bytes(total_bytes));
+            println!("Index time:  {:.2} s", elapsed.as_secs_f64());
             ExitCode::SUCCESS
         }
         "--search" => {
             let Some(query) = args.get(1) else {
-                eprintln!("Bitte einen Suchbegriff angeben: everytux --search <QUERY>");
+                eprintln!("Please specify a search query: everytux --search <QUERY>");
                 return ExitCode::FAILURE;
             };
             let mut root = default_root();
@@ -126,7 +126,7 @@ fn main() -> ExitCode {
                 println!("{}", e.full_path().display());
             }
             eprintln!(
-                "--- {} Treffer (Suche: {:.2} ms, Index: {} Einträge in {:.0} ms) ---",
+                "--- {} matches (search: {:.2} ms, index: {} entries in {:.0} ms) ---",
                 hits.len(),
                 search_ms,
                 entries.len(),
@@ -135,7 +135,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         other => {
-            eprintln!("Unbekanntes Argument: {other}");
+            eprintln!("Unknown argument: {other}");
             print_help();
             ExitCode::FAILURE
         }
