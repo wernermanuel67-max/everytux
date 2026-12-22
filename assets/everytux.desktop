@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=EveryTux
+Comment=Instant RAM-indexed file search for Linux (Everything port in Rust)
+Exec=everytux
+Icon=system-search
+Terminal=false
+Type=Application
+Categories=System;Utility;FileTools;
+Keywords=everything;search;find;files;index;

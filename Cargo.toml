@@ -1,0 +1,17 @@
+[package]
+name = "everytux"
+version = "1.0.0"
+edition = "2024"
+authors = ["Manu"]
+description = "A fast, native Linux port of Everything (voidtools) with instant RAM-indexed file search, written in Rust"
+license = "MIT"
+keywords = ["everything", "search", "linux", "files", "indexer"]
+categories = ["gui", "command-line-utilities", "filesystem"]
+
+[dependencies]
+eframe = "0.31"
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+strip = true
